@@ -1,0 +1,32 @@
+from fastapi import FastAPI,Depends
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+from database import engine,get_db
+from model import Note
+import model
+from schemas import NoteResponse,CreateNote
+
+
+
+model.base.metadata.create_all(bind = engine)
+
+
+app = FastAPI(title="NotesAPI")
+
+
+@app.post("/create_note",response_model=NoteResponse)
+def new_note(new_note : CreateNote,db :Session = Depends(get_db)):
+    note = Note(title = new_note.title,text = new_note.text)
+    db.add(note)
+    db.commit()
+    db.refresh(note)
+    return note
+
+
+@app.get("/get_note")
+def get_note(title : NoteResponse,db : Session = Depends(get_db)):
+    note = db.query(Note).filter(Note.title == title).first()
+    if not note:
+        raise HTTPException(status_code=404,detail="note not found!")
+    return note
+

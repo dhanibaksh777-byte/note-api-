@@ -1,13 +1,15 @@
 from pydantic import BaseModel
-from sqlalchemy import String
 from uuid import UUID
 
 
 
 class CreateNote(BaseModel):
-    text = String
+    title : str
+    text : str
 
 class NoteResponse(BaseModel):
-    id = UUID
-    text = String
+    id : UUID
+    title : str
 
+    class Config():
+        from_attributes = True
